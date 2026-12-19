@@ -1,0 +1,133 @@
+Cousins of a Node
+Given the root of a binary tree and a node, return all cousins (not siblings) of the given node in the order of their appearance.  If no cousins exist, return [-1].
+Examples: Input : root[] = [1, 2, 3, 4, 5, 6, 7], node = 5 Output : [6, 7]
+
+Explanation : Node 5 is at the same level as nodes 4, 6, and 7. 
+Among them, node 4 is a sibling of 5 since both have the same parent (2), so it is not considered a cousin. 
+Nodes 6 and 7 have a different parent (3), making them cousins of node 5. Therefore, the output is 6 7.
+______________________________________________________________________________________________________________________________________________________________________________________
+BFS through.
+TC=O(n)
+SC=O(n)
+class Solution {
+    public static ArrayList<Integer> getCousins(Node root, Node node) {
+        // code here
+        ArrayList<Integer> ans=new ArrayList<>();
+        if(root==null) return ans;
+        LinkedHashMap<Node, int[]> nodeList=new LinkedHashMap<Node, int[]>();
+        nodeList.put(root, new int []{-1,0});
+        Queue<Node> q=new LinkedList<>();
+        q.offer(root);
+        int countLevel=1;
+        while(!q.isEmpty())
+        {
+            int currSize=q.size();
+            for(int i=0;i<currSize;i++)
+            {
+                Node currNode=q.poll();
+                if(currNode.left !=null)
+                {
+                 q.offer(currNode.left);
+                 nodeList.put(currNode.left, new int []{currNode.data,countLevel});
+                }
+                if(currNode.right !=null)
+                {
+                 q.offer(currNode.right);
+                 nodeList.put(currNode.right, new int []{currNode.data,countLevel});
+                }
+                
+            }
+            countLevel++;
+        }
+        if(nodeList.containsKey(node)){ 
+            int[] currData=nodeList.get(node);
+           int targetParent=currData[0];
+           int targetlevel=currData[1];
+           for(Map.Entry<Node, int[]> entry : nodeList.entrySet())
+           {
+               Node checkNode=entry.getKey();
+               int depth[]=entry.getValue();
+                int parent=depth[0];
+                int level=depth[1];
+                if(level == targetlevel && targetParent != parent )
+                {
+                    ans.add(checkNode.data);
+                }
+               
+           }
+           if (ans.isEmpty()) 
+           {
+            ans.add(-1);
+            }
+            return ans;
+        }
+        ans.add(-1);
+        return ans;
+        
+    }
+    
+}
+______________________________________________________________________________________________________________________________________________________________________________________
+DFSaaproach
+
+TC=O(n)
+SC=O(1)
+
+class Solution {
+
+    
+    public static ArrayList<Integer> getCousins(Node root, Node node) {
+
+        int Info[] = new int[]{-1, 0};
+
+        ArrayList<Integer> ans = new ArrayList<>();
+
+        findPath(root, node.data, -1, 0, Info);
+
+        findCousins(root, node.data, -1, 0, ans, Info);
+
+        if (ans.isEmpty()) {
+            ans.add(-1);
+        }
+
+        return ans;
+    }
+
+    public static void findPath(Node root, int target,
+                                int parent, int currlevel, int Info[]) {
+
+        if (root == null) return;
+
+        if (root.data == target) {
+            Info[0] = parent;
+            Info[1] = currlevel;
+            return;
+        }
+
+        findPath(root.left, target, root.data, currlevel + 1, Info);
+        findPath(root.right, target, root.data, currlevel + 1, Info);
+    }
+
+    public static void findCousins(Node root, int target,
+                                   int currParent, int currlevel,
+                                   ArrayList<Integer> ans, int Info[]) {
+
+        if (root == null) return;
+
+        if (currlevel == Info[1] &&
+            currParent != Info[0] &&
+            root.data != target) {
+
+            ans.add(root.data);
+            return;
+        }
+
+        findCousins(root.left, target, root.data,
+                    currlevel + 1, ans, Info);
+
+        findCousins(root.right, target, root.data,
+                    currlevel + 1, ans, Info);
+    }
+
+    
+}
